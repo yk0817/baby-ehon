@@ -24,9 +24,15 @@ on:
       - "otenki/**"
       - "yorunosora/**"
       - "doubutsu/**"
+      - "iro/**"
+      - "dansu/**"
+      - "irokatachi/**"
       - "shared/**"
       - "index.html"
       - "shelf.css"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "icons/**"
       - "e2e/**"
   # 手動再実行用。
   workflow_dispatch:
