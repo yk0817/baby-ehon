@@ -33,6 +33,7 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - "icons/**"
+      - "scripts/**"
       - "e2e/**"
   # 手動再実行用。
   workflow_dispatch:

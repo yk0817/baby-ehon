@@ -65,7 +65,7 @@ python3 -m http.server 8000
 
 ### iPad のホーム画面に入れる
 
-`https://` で配信した URL が要る（`http://` の LAN 内アドレスでは、オフライン対応とカメラが使えない）。
+`https://` の URL が要るので、先に下の「公開する」を済ませる（`http://` の LAN 内アドレスでは、オフライン対応とカメラが使えない）。
 
 1. iPad の **Safari** で本棚を開く
 2. 共有ボタン → **ホーム画面に追加**
@@ -83,6 +83,17 @@ flowchart TD
 
 中身を直しただけなら `sw.js` を触る必要はない（つながる状態で開けば新しい内容になる）。
 
+### 公開する（Cloudflare）
+
+静的ファイルだけの Worker `baby-ehon` として配信する。静的ファイルへのアクセスは無料枠に数えられない。[`cf`](https://developers.cloudflare.com/cf/) へのログイン（`cf auth login`）が要る。
+
+```bash
+scripts/deploy.sh --dry-run   # 送らずに確認だけ
+scripts/deploy.sh             # 本番に公開
+```
+
+送るのは**コミット済みの絵本だけ**。`shared/baby.js`（個人名）・`e2e/`・`docs/` は、手元にあっても送らない。
+
 ## 構成
 
 ```
@@ -91,6 +102,7 @@ baby-ehon/
 ├── shelf.css              # 本棚スタイル
 ├── manifest.webmanifest   # ホーム画面に追加したときの名前・アイコン・開きかた
 ├── sw.js                  # オフライン対応（保存するファイルの一覧は PRECACHE）
+├── scripts/deploy.sh      # Cloudflare への公開
 ├── icons/                 # ホーム画面用アイコン（icon.svg が原本、PNG は e2e/render_icons.py で書き出す）
 ├── README.md
 ├── CLAUDE.md              # Claude Code への運用ルール（プライバシー方針含む）
