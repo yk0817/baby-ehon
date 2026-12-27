@@ -1,0 +1,19 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- 正面を向いた電車。角は iPadOS が丸く切るので、背景は端まで塗る -->
+  <rect width="512" height="512" fill="#ffd166"/>
+  <circle cx="256" cy="256" r="236" fill="#fff3c4"/>
+  <g stroke="#1a1a2e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M196 392 L158 440 M316 392 L354 440 M176 418 L336 418" fill="none"/>
+    <rect x="222" y="82" width="68" height="34" rx="14" fill="#ff6b9d"/>
+    <path d="M136 200 Q136 108 228 108 L284 108 Q376 108 376 200 L376 340 Q376 392 324 392 L188 392 Q136 392 136 340 Z" fill="#ffffff"/>
+    <path d="M136 286 L376 286 L376 340 Q376 392 324 392 L188 392 Q136 392 136 340 Z" fill="#ff6b9d"/>
+    <rect x="168" y="146" width="176" height="104" rx="26" fill="#9bd2ff"/>
+    <circle cx="184" cy="332" r="19" fill="#ffe066"/>
+    <circle cx="328" cy="332" r="19" fill="#ffe066"/>
+    <path d="M226 330 Q256 360 286 330" fill="none"/>
+  </g>
+  <circle cx="222" cy="200" r="15" fill="#1a1a2e"/>
+  <circle cx="290" cy="200" r="15" fill="#1a1a2e"/>
+  <circle cx="227" cy="195" r="5" fill="#fff"/>
+  <circle cx="295" cy="195" r="5" fill="#fff"/>
+</svg>
