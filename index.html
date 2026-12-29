@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="shelf.css" />
   </head>
   <body>
+    <a class="shelf-home" href="../" aria-label="ホームへ" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5L3 23h6v20h11V31h8v12h11V23h6z"/></svg></a>
     <header class="shelf-header">
       <h1 class="shelf-title">__NAME__の<br/>ほんだな</h1>
       <p class="shelf-sub">よみたい えほんを えらんでね</p>
@@ -265,6 +266,10 @@
           if (n.nodeValue && n.nodeValue.includes('__NAME__')) n.nodeValue = expand(n.nodeValue);
         }
       })();
+    </script>
+    <script>
+      // 全アプリ共通のホームの下（/ehon/）に置かれたときだけ、家のボタンを出す
+      document.querySelector('.shelf-home').hidden = location.pathname !== '/ehon/';
     </script>
     <script src="shared/pwa.js"></script>
   </body>

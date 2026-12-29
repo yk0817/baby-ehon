@@ -23,6 +23,20 @@ html, body {
   user-select: none;
 }
 
+/* 全アプリ共通のホームへ戻るボタン。スクロールしても同じ場所に出す */
+.shelf-home {
+  position: fixed; z-index: 1;
+  left: max(20px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom));
+  width: 150px; height: 150px;
+  display: grid; place-items: center;
+  border: 5px solid var(--ink); border-radius: 40px;
+  background: var(--yellow); box-shadow: 0 8px 0 var(--ink);
+}
+.shelf-home[hidden] { display: none; }
+.shelf-home svg { width: 100px; height: 100px; fill: var(--ink); }
+.shelf-home:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--ink); }
+.shelf-home:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+
 .shelf-header {
   text-align: center;
   padding: clamp(24px, 5vh, 56px) 16px clamp(16px, 3vh, 32px);
