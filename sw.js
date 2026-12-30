@@ -23,6 +23,8 @@ const PRECACHE = [
   'manifest.webmanifest',
   'shared/ehon.css',
   'shared/ehon.js',
+  'shared/lock.css',
+  'shared/lock.js',
   'shared/pwa.js',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
