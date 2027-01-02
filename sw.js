@@ -2,14 +2,17 @@
  *
  * 本棚を一度開けば、全ブックをオフラインで読めるようにする。
  *
- * - つながるとき: 新しい内容を取りに行き、手元の控えも入れ替える
- * - つながらない・NETWORK_TIMEOUT_MS 待っても返事が無いとき: 手元の控えを出す
+ * - まとめて公開した版（RELEASE に印がある）: 控えをすぐ出し、ネットを待たない。電波が弱いと、待つあいだ画面が変わらないため。
+ *   新しい版は、全部のファイルを別の控えにそろえてから入れ替えるので、次に開いたときに出る
+ * - 印が無く、つながるとき: 新しい内容を取りに行き、手元の控えも入れ替える
+ * - 印が無く、つながらない・NETWORK_TIMEOUT_MS 待っても返事が無いとき: 手元の控えを出す
  *
  * ファイルを足したら PRECACHE に追加する（漏れは e2e/test_pwa.py が検知する）。
  * 中身を直しただけなら、このファイルを触らなくてよい。
  */
 const CACHE_PREFIX = 'baby-ehon-';
-const CACHE = `${CACHE_PREFIX}v1`;
+const RELEASE = ''; // 版の印。まとめて公開するときに asobo の scripts/build.sh が入れる
+const CACHE = `${CACHE_PREFIX}v1${RELEASE}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
 const BOOKS = [
@@ -67,9 +70,17 @@ async function save(request, response) {
   await cache.put(request, copy);
 }
 
-async function respond(request, network) {
+const isOptional = (url) => OPTIONAL.some((path) => url === `${self.registration.scope}${path}`);
+
+async function respond(event) {
+  const { request } = event;
   const cache = await caches.open(CACHE);
   const saved = await cache.match(request, { ignoreSearch: true });
+  if (saved && RELEASE) return saved;
+  if (RELEASE && isOptional(request.url)) return new Response(null, { status: 404 }); // 公開先に無いと分かっている
+
+  const network = fetch(request);
+  event.waitUntil(network.then((response) => save(request, response)).catch(() => {}));
   if (!saved) return network;
 
   const timeout = new Promise((resolve) => {
@@ -86,7 +97,5 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
 
-  const network = fetch(request);
-  event.waitUntil(network.then((response) => save(request, response)).catch(() => {}));
-  event.respondWith(respond(request, network));
+  event.respondWith(respond(event));
 });
