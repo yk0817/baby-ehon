@@ -1,6 +1,5 @@
 /* 画面ロック（js/lock.js）。全アプリで同じファイルを使う。大人が使うものなので、小さく、目立たせない */
-.lock { display: contents; }
-.lock-cover { position: fixed; inset: 0; z-index: 9998; display: none; touch-action: none; }
+[data-lock][inert] { visibility: hidden; }
 .lock-key {
   position: fixed; z-index: 9999; right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top));
   box-sizing: border-box; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%;
@@ -11,8 +10,7 @@
 .lock-key path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .lock-shut, .is-locked .lock-open { display: none; }
 .is-locked .lock-shut { display: inline; }
-.is-locked .lock-cover { display: block; }
-.is-locked .lock-key { color: #fff; background: #c8372c; }
+.lock-key.is-locked { color: #fff; background: #c8372c; }
 /* 押し続けているあいだ、輪が広がる */
-.is-holding .lock-key { animation: lock-hold 1500ms linear; }
+.lock-key.is-holding { animation: lock-hold 1500ms linear; }
 @keyframes lock-hold { from { box-shadow: 0 0 0 0 rgb(200 55 44 / 0.7); } to { box-shadow: 0 0 0 30px rgb(200 55 44 / 0.25); } }
