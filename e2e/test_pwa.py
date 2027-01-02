@@ -18,6 +18,7 @@ import shutil
 import socketserver
 import struct
 import threading
+import time
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
@@ -34,6 +35,14 @@ _NOT_SITE = shutil.ignore_patterns(".*", "e2e", "docs", "automation", "*.md", "b
 
 #: 全ページ（本棚＋各ブック）の相対パス。
 ALL_PAGES: tuple[str, ...] = ("", *(f"{slug}/" for slug in BOOK_SLUGS))
+
+
+def wait_until(page: Any, ready: str, arg: Any = None, seconds: float = 15) -> None:
+    """Promise を返す条件が真になるまで待つ。page.wait_for_function は Promise そのものを真と見て、待たずに通る。"""
+    until = time.monotonic() + seconds
+    while not page.evaluate(ready, arg):
+        assert time.monotonic() < until, ready
+        page.wait_for_timeout(100)
 
 
 class _Server(socketserver.ThreadingTCPServer):
@@ -228,3 +237,24 @@ def test_other_apps_cache_is_untouched(page, site):
     keys = page.evaluate("() => caches.keys()")
     assert "other-app-v1" in keys
     assert "baby-ehon-v0" not in keys
+
+
+# Contract: まとめて公開した版は、電波が弱くて返事が来なくても待たないよう、配信元を見に行かずに控えを出す。
+#           次の版は、全部そろえてから入れ替わる
+def test_a_release_opens_without_waiting(page, site):
+    worker, manifest = site.root / "sw.js", site.root / "manifest.webmanifest"
+    unmarked, mark = worker.read_text(encoding="utf-8"), "const RELEASE = '';"
+    assert unmarked.count(mark) == 1
+    worker.write_text(unmarked.replace(mark, "const RELEASE = '-first';"), encoding="utf-8")
+    open_shelf(page, site.url)
+    _wait_until_offline_ready(page)
+    read = "fetch('manifest.webmanifest').then((response) => response.text())"
+    first = page.evaluate(read)
+    (site.root / "shared/baby.js").write_text("", encoding="utf-8")  # 公開先に無い個人設定も、見に行って待たない
+    assert page.evaluate("fetch('shared/baby.js').then((response) => response.status)") == 404
+    manifest.write_text("new", encoding="utf-8")
+    page.reload()
+    assert page.evaluate(read) == first
+    worker.write_text(unmarked.replace(mark, "const RELEASE = '-second';"), encoding="utf-8")
+    page.reload()
+    wait_until(page, f"async () => (await {read}) === 'new'")

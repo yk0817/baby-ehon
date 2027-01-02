@@ -2,12 +2,13 @@
 
 誤操作で絵本から抜けないチャイルドロック（安全要件）が効くことを保証する。
 
-- Contract: 鍵ボタンで施錠すると ``.parent-nav.is-locked`` になり、ナビ（ホーム/前/次）は
-  ``pointer-events: none`` で無効化される（実ポインタ操作では反応しない）。
+- Contract: 鍵ボタンで施錠すると ``.parent-nav.is-locked`` になり、絵本の外に出る
+  ホームボタンは ``pointer-events: none`` で無効化される（実ポインタ操作では反応しない）。
+- Contract: 施錠中も、前/次のボタンでページをめくれる（子どもが遊びを続けられる）。
 - Contract: 施錠で自動全画面化を**試みる**（``requestFullscreen`` 呼び出し）。
   headless では実全画面化はできないため「相当の挙動」= 呼び出しの発生を契約とする。
 - Contract: 解除は鍵ボタンの **1.5 秒長押し**。短押しでは解除されない。
-- Contract: 施錠中はナビ経由でページ離脱しない（ホームに遷移しない）。
+- Contract: 施錠中はナビ経由で絵本の外へ離脱しない（ホームに遷移しない）。
 
 ロック中のナビ無効は CSS の ``pointer-events: none`` で実現されるため、検証は
 ``dispatch_event`` ではなく**実座標クリック**（``page.mouse.click``）で行う。dispatch は
@@ -56,19 +57,18 @@ def test_lock_engages_and_shows_unlock_icon(page, base_url):
     assert (page.locator(".lock-btn").inner_text() or "").strip() == "🔓"
 
 
-def test_locked_nav_buttons_do_not_navigate(page, base_url):
-    """施錠中はナビ（次へ／ホーム）を実クリックしてもページが動かない・離脱しない。"""
+def test_locked_book_turns_pages_but_does_not_leave(page, base_url):
+    """施錠中も次へでページをめくれる。ホームを実クリックしても、絵本の外には出ない。"""
     page.goto(f"{base_url}/{BOOK_SLUGS[0]}/")
     page.wait_for_selector("section.page.is-active")
     lock(page)
 
     start = active_index(page)
-    # 「次へ」を実座標クリック: pointer-events:none で背面に抜け、goTo は呼ばれない。
     _click_center_of(page, ".nav-btn--next")
     page.wait_for_timeout(200)
-    assert active_index(page) == start, "施錠中なのに次へで進んでしまった"
+    assert active_index(page) == start + 1, "施錠中に次へで進めない"
 
-    # ホーム（<a href="../">）も無効。本のページに留まり、本棚へ離脱しない。
+    # ホーム（<a href="../">）は無効。本のページに留まり、本棚へ離脱しない。
     _click_center_of(page, ".home-btn")
     page.wait_for_timeout(200)
     assert f"/{BOOK_SLUGS[0]}/" in page.url, "施錠中なのにホームへ離脱した"

@@ -341,9 +341,8 @@ body.flash::after {
 .parent-nav.is-locked {
   background: rgba(255, 200, 200, 0.85);
 }
-.parent-nav.is-locked .home-btn,
-.parent-nav.is-locked .nav-btn,
-.parent-nav.is-locked .dots {
+/* ロック中に止めるのは、絵本の外に出るボタンだけ。ページはめくれる */
+.parent-nav.is-locked .home-btn {
   opacity: 0.25;
   pointer-events: none;
 }
