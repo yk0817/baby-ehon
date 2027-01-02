@@ -18,6 +18,7 @@ import shutil
 import socketserver
 import struct
 import threading
+import time
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
@@ -34,6 +35,14 @@ _NOT_SITE = shutil.ignore_patterns(".*", "e2e", "docs", "automation", "*.md", "b
 
 #: 全ページ（本棚＋各ブック）の相対パス。
 ALL_PAGES: tuple[str, ...] = ("", *(f"{slug}/" for slug in BOOK_SLUGS))
+
+
+def wait_until(page: Any, ready: str, arg: Any = None, seconds: float = 15) -> None:
+    """Promise を返す条件が真になるまで待つ。page.wait_for_function は Promise そのものを真と見て、待たずに通る。"""
+    until = time.monotonic() + seconds
+    while not page.evaluate(ready, arg):
+        assert time.monotonic() < until, ready
+        page.wait_for_timeout(100)
 
 
 class _Server(socketserver.ThreadingTCPServer):
@@ -248,4 +257,4 @@ def test_a_release_opens_without_waiting(page, site):
     assert page.evaluate(read) == first
     worker.write_text(unmarked.replace(mark, "const RELEASE = '-second';"), encoding="utf-8")
     page.reload()
-    page.wait_for_function(f"async () => (await {read}) === 'new'", timeout=15_000)
+    wait_until(page, f"async () => (await {read}) === 'new'")
